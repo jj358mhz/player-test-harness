@@ -344,11 +344,13 @@ after dependency changes.
 
 ## Deployment
 
-Utility Pi, same as CSL: `deploy.yml` SSHes to the Pi (port 2222), pulls
+Utility Pi, same as CSL: `deploy.yml` joins the tailnet (Tailscale, `tag:ci`) and SSHes to the Pi's
+tailnet address (port 22; the old WAN forward on 2222 is gone), pulls
 into `~/git/player-test-harness`, `docker compose up -d --build`. Container
 `player-test-harness:5000` on the external `auth-net` network; Caddy block
 `player.telcomjj.com` with `import cf_tls` in `homelab-utility/caddy/Caddyfile`.
-Secrets: `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` (repo secrets) and
+Secrets: `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET`, `DEPLOY_HOST` (tailnet
+address), `DEPLOY_USER`, `DEPLOY_SSH_KEY` (repo secrets) and
 `.env` on the Pi (`SECRET_KEY`, `FERNET_KEY`, bootstrap admin). SQLite lives
 in the `player_harness_data` volume.
 

@@ -363,12 +363,16 @@ with no player account gets the normal login page, with a note.
 - **`.github/dependabot.yml`** — weekly npm updates (player engines grouped
   separately from tooling) and monthly GitHub Actions updates.
 - **`.github/workflows/deploy.yml`** — on push to `main`, a `v*` tag, or
-  manual dispatch: SSH to the Utility Pi, fetch with retries, fast-forward
+  manual dispatch: join the tailnet (Tailscale, ephemeral `tag:ci` node), SSH
+  to the Utility Pi at its tailnet address (no inbound port at home), fetch with retries, fast-forward
   to `origin/main`, `docker compose up -d --build`, prune old images. `git describe` is baked in as `APP_VERSION`
   and shown in the header.
 
-Secrets required for `deploy.yml`: `DEPLOY_HOST`, `DEPLOY_USER`,
-`DEPLOY_SSH_KEY`.
+Secrets required for `deploy.yml`: `TS_OAUTH_CLIENT_ID` and `TS_OAUTH_SECRET`
+(the Tailscale OAuth client, `tag:ci`; 1Password "Tailscale OAuth - GitHub
+deploys"), `DEPLOY_HOST` (the Pi's tailnet address), `DEPLOY_USER` and
+`DEPLOY_SSH_KEY` (dedicated deploy keypair; public half in ansible-homelab
+`deploy_ssh_keys/ci_keys/`, installed on the Pi only).
 
 ## 📁 Repo layout
 

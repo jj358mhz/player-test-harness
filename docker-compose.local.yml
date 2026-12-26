@@ -18,7 +18,13 @@
 
 services:
   player-test-harness:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP_VERSION: ${APP_VERSION:-dev}
     image: player-test-harness:local
+    pull_policy: build
     ports:
       - "${WEB_PORT:-5051}:5000"
     # Lets CSL_API_URL reach a local console through the host's published

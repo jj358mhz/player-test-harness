@@ -344,22 +344,20 @@ after dependency changes.
 
 ## Deployment
 
-Utility Pi, same as CSL: `deploy.yml` joins the tailnet (Tailscale, `tag:ci`) and SSHes to the Pi's
-tailnet address (port 22; the old WAN forward on 2222 is gone), pulls
-into `~/git/player-test-harness`, `docker compose up -d --build`. Container
+Utility Pi. `publish.yml` builds the arm64 image (with `APP_VERSION` from
+`git describe`) and pushes `ghcr.io/jj358mhz/player-test-harness`; the
+Git-backed Portainer stack `player-test-harness` runs it and pulls `:latest`
+on every start or redeploy. No deploy job: the app is on-demand. Container
 `player-test-harness:5000` on the external `auth-net` network; Caddy block
 `player.telcomjj.com` with `import cf_tls` in `homelab-utility/caddy/Caddyfile`.
-Secrets: `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET`, `DEPLOY_HOST` (tailnet
-address), `DEPLOY_USER`, `DEPLOY_SSH_KEY` (repo secrets) and
-`.env` on the Pi (`SECRET_KEY`, `FERNET_KEY`, bootstrap admin). SQLite lives
+Secrets are the Portainer stack's environment variables (`SECRET_KEY`,
+`FERNET_KEY`, bootstrap admin, CSL API, `AUTHENTIK_GATE_SECRET`). SQLite lives
 in the `player_harness_data` volume.
 
-Portainer shows **Total** control only for a stack it created. Ours is a
-Repository stack `player-test-harness`, automatic updates off, secrets pasted
-into its env editor (change them there and in `.env`); SSH remains the deployer.
-Compose's top-level `name:` must match the stack name, or the project follows
-the checkout directory. A Portainer redeploy has no `APP_VERSION`, so the
-header says `dev` until the next SSH deploy.
+Portainer is the only deployer. Keep `build:` out of `docker-compose.yml`
+(it lives in the local and dev overlays): with it, Portainer builds on the Pi.
+Compose's top-level `name:` must match the stack name. Never run `docker
+compose up --build` on the Pi.
 
 ## Roadmap / status
 

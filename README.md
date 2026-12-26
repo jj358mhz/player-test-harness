@@ -280,9 +280,13 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
 Runs on the homelab Utility Pi exactly like
 [csl-slicer-console](https://github.com/jj358mhz/csl-slicer-console):
 a Docker Compose stack on the shared `auth-net` network, fronted by Caddy at
-**player.telcomjj.com** *(LAN / VPN only)*. Portainer holds the stack record
-(Repository stack `player-test-harness`, automatic updates off); the SSH deploy
-does the deploying, under the same project name.
+**player.telcomjj.com** *(LAN / VPN only)*. Portainer owns the stack
+(Git-backed stack `player-test-harness` on this repo's `docker-compose.yml`)
+and runs the image GitHub Actions publishes to GHCR. It's kept stopped when not
+in use: starting the stack pulls `:latest` first, and if it's already running,
+**Pull and redeploy** picks up a new image. The secrets are the stack's
+environment variables in Portainer. Stack settings: re-pull image and force
+redeployment on, polling off. Never run `docker compose up --build` on the Pi.
 
 ### Environment variables
 
@@ -362,17 +366,13 @@ with no player account gets the normal login page, with a note.
   Docker image build.
 - **`.github/dependabot.yml`** — weekly npm updates (player engines grouped
   separately from tooling) and monthly GitHub Actions updates.
-- **`.github/workflows/deploy.yml`** — on push to `main`, a `v*` tag, or
-  manual dispatch: join the tailnet (Tailscale, ephemeral `tag:ci` node), SSH
-  to the Utility Pi at its tailnet address (no inbound port at home), fetch with retries, fast-forward
-  to `origin/main`, `docker compose up -d --build`, prune old images. `git describe` is baked in as `APP_VERSION`
-  and shown in the header.
-
-Secrets required for `deploy.yml`: `TS_OAUTH_CLIENT_ID` and `TS_OAUTH_SECRET`
-(the Tailscale OAuth client, `tag:ci`; 1Password "Tailscale OAuth - GitHub
-deploys"), `DEPLOY_HOST` (the Pi's tailnet address), `DEPLOY_USER` and
-`DEPLOY_SSH_KEY` (dedicated deploy keypair; public half in ansible-homelab
-`deploy_ssh_keys/ci_keys/`, installed on the Pi only).
+- **`.github/workflows/publish.yml`** — on push to `main`, a `v*` tag, or
+  manual dispatch: builds the arm64 image on GitHub's arm64 runner with
+  `git describe` baked in as `APP_VERSION` (shown in the header) and pushes
+  `ghcr.io/jj358mhz/player-test-harness` (`:latest`, `:sha-<short>`, and
+  `:<version>` on tags). No deploy step: Portainer pulls the image when the
+  stack is started or redeployed, so a merge doesn't start a stopped app. No
+  repo secrets needed.
 
 ## 📁 Repo layout
 

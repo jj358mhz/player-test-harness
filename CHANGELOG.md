@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.37.2] - 2026-12-25
+
+### Changed
+- Portainer now runs the harness from a published image. `publish.yml` builds
+  the arm64 image (version baked in) and pushes it to
+  `ghcr.io/jj358mhz/player-test-harness`. The Portainer stack pulls `:latest`
+  on every start or redeploy, and nothing is built on the Pi (`build:` lives
+  only in the local and dev overlays). The SSH deploy is gone. The app is kept
+  stopped when not in use, so a merge publishes an image but doesn't start it.
+
 ## [3.37.1] - 2026-11-09
 
 ### Changed
